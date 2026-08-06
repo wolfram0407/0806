@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "./auth";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2400&q=80";
@@ -7,6 +8,14 @@ const WALK_IMAGE =
   "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80";
 
 export default function Landing() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
   return (
     <div className="min-h-screen overflow-x-hidden">
       <header className="fixed inset-x-0 top-0 z-50">
@@ -36,12 +45,27 @@ export default function Landing() {
             >
               Join a walk
             </a>
-            <Link
-              to="/login"
-              className="transition-opacity hover:opacity-70"
-            >
-              Login
-            </Link>
+            {user ? (
+              <div className="flex items-center gap-4">
+                <span className="hidden max-w-[10rem] truncate text-white/70 sm:inline">
+                  {user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="transition-opacity hover:opacity-70"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="transition-opacity hover:opacity-70"
+              >
+                Login
+              </Link>
+            )}
           </nav>
         </div>
       </header>

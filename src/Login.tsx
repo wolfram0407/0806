@@ -1,23 +1,31 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "./auth";
 
 const LOGIN_IMAGE =
   "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1800&q=80";
 
 export default function Login() {
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (!email.trim() || !password) return;
+    login(email, remember);
+    navigate("/", { replace: true });
   };
 
   return (
     <div className="grid min-h-[100svh] md:grid-cols-2">
-      {/* Visual plane */}
       <aside className="relative hidden overflow-hidden md:block">
         <img
           src={LOGIN_IMAGE}
@@ -36,7 +44,6 @@ export default function Login() {
         </div>
       </aside>
 
-      {/* Form */}
       <section className="relative flex flex-col justify-center overflow-hidden bg-foam px-6 py-12 sm:px-10 lg:px-16">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(160deg,_#e6eef0_0%,_#f3f7f8_50%,_#d9cfc333_100%)]" />
         <div
@@ -68,99 +75,83 @@ export default function Login() {
             </p>
           </div>
 
-          {submitted ? (
-            <div className="animate-fade-up mt-10 border-t border-ink/10 pt-8">
-              <p className="font-display text-lg font-semibold text-ink">
-                샘플 로그인입니다
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft/70">
-                입력값: {email || "(이메일 없음)"}
-              </p>
-              <button
-                type="button"
-                onClick={() => setSubmitted(false)}
-                className="mt-6 text-sm font-medium text-sea underline-offset-4 hover:underline"
+          <form
+            onSubmit={handleSubmit}
+            className="animate-fade-up delay-2 mt-10 space-y-6"
+            noValidate
+          >
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-xs font-medium tracking-[0.12em] text-ink-soft/70 uppercase"
               >
-                다시 시도
-              </button>
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@shore.walk"
+                className="mt-2 w-full border-0 border-b border-ink/20 bg-transparent py-3 text-base text-ink outline-none transition-[border-color] placeholder:text-ink/30 focus:border-sea"
+              />
             </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="animate-fade-up delay-2 mt-10 space-y-6"
-              noValidate
-            >
-              <div>
+
+            <div>
+              <div className="flex items-center justify-between">
                 <label
-                  htmlFor="email"
+                  htmlFor="password"
                   className="block text-xs font-medium tracking-[0.12em] text-ink-soft/70 uppercase"
                 >
-                  Email
+                  Password
                 </label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@shore.walk"
-                  className="mt-2 w-full border-0 border-b border-ink/20 bg-transparent py-3 text-base text-ink outline-none transition-[border-color] placeholder:text-ink/30 focus:border-sea"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="block text-xs font-medium tracking-[0.12em] text-ink-soft/70 uppercase"
-                  >
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="text-xs text-ink-soft/60 transition-colors hover:text-sea"
-                  >
-                    {showPassword ? "숨기기" : "보기"}
-                  </button>
-                </div>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="mt-2 w-full border-0 border-b border-ink/20 bg-transparent py-3 text-base text-ink outline-none transition-[border-color] placeholder:text-ink/30 focus:border-sea"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-soft/70">
-                  <input
-                    type="checkbox"
-                    className="size-3.5 accent-sea"
-                  />
-                  로그인 유지
-                </label>
-                <a
-                  href="#"
-                  className="text-sm text-sea transition-opacity hover:opacity-70"
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="text-xs text-ink-soft/60 transition-colors hover:text-sea"
                 >
-                  비밀번호 찾기
-                </a>
+                  {showPassword ? "숨기기" : "보기"}
+                </button>
               </div>
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="mt-2 w-full border-0 border-b border-ink/20 bg-transparent py-3 text-base text-ink outline-none transition-[border-color] placeholder:text-ink/30 focus:border-sea"
+              />
+            </div>
 
-              <button
-                type="submit"
-                className="mt-2 w-full bg-ink py-3.5 text-sm font-semibold text-foam transition-transform duration-300 hover:-translate-y-0.5 hover:bg-ink-soft"
+            <div className="flex items-center justify-between pt-1">
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-soft/70">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="size-3.5 accent-sea"
+                />
+                로그인 유지
+              </label>
+              <a
+                href="#"
+                className="text-sm text-sea transition-opacity hover:opacity-70"
               >
-                들어가기
-              </button>
-            </form>
-          )}
+                비밀번호 찾기
+              </a>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-2 w-full bg-ink py-3.5 text-sm font-semibold text-foam transition-transform duration-300 hover:-translate-y-0.5 hover:bg-ink-soft"
+            >
+              들어가기
+            </button>
+          </form>
 
           <p className="animate-fade-up delay-3 mt-10 text-sm text-ink-soft/60">
             아직 계정이 없나요?{" "}
